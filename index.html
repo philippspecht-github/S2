@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bauprotokoll</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bauprotokoll">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 1: PROJEKTÜBERSICHT                     -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-projekte" class="screen active">
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">Bauprotokoll</span>
+      </div>
+    </header>
+    <main class="screen-content">
+      <div class="page-title-row">
+        <h1>Projekte</h1>
+        <button class="btn-primary" onclick="showScreen('screen-neues-projekt')">
+          <span>+</span> Neues Projekt
+        </button>
+      </div>
+      <div id="projekt-liste" class="projekt-liste">
+        <!-- Projekte werden per JS eingefügt -->
+        <div class="empty-state" id="empty-projekte">
+          <div class="empty-icon">◫</div>
+          <p>Noch keine Projekte angelegt.</p>
+          <p class="empty-sub">Erstelle dein erstes Projekt über den Button oben.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 2: NEUES PROJEKT                        -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-neues-projekt" class="screen">
+    <header class="app-header">
+      <button class="btn-back" onclick="showScreen('screen-projekte')">← Zurück</button>
+      <div class="header-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">Bauprotokoll</span>
+      </div>
+    </header>
+    <main class="screen-content">
+      <h1>Neues Projekt</h1>
+      <div class="form-section">
+        <h2 class="form-section-title">Projektdaten</h2>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Projektbezeichnung *</label>
+            <input type="text" id="np-bezeichnung" placeholder="z.B. Komplettsanierung Dachaufbau Urbanstraße 133">
+          </div>
+          <div class="form-field full">
+            <label>Bauherr / WEG *</label>
+            <input type="text" id="np-bauherr" placeholder="z.B. WEG Urbanstraße 133">
+          </div>
+          <div class="form-field">
+            <label>Objekt / Adresse *</label>
+            <input type="text" id="np-objekt" placeholder="z.B. Urbanstraße 133">
+          </div>
+          <div class="form-field">
+            <label>Ort</label>
+            <input type="text" id="np-ort" placeholder="z.B. 10967 Berlin">
+          </div>
+          <div class="form-field full">
+            <label>Sachverhalt</label>
+            <input type="text" id="np-sachverhalt" placeholder="z.B. Projektprotokoll zur Information der WEG">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">Büro / Aufsteller</h2>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Büroname</label>
+            <input type="text" id="np-buero" placeholder="z.B. S² Architekten specht-schendel PartGmbB">
+          </div>
+          <div class="form-field">
+            <label>Bearbeiter</label>
+            <input type="text" id="np-bearbeiter" placeholder="z.B. P. Specht">
+          </div>
+          <div class="form-field full">
+            <label>E-Mail Bauüberwachung</label>
+            <input type="email" id="np-email-buw" placeholder="z.B. philipp@specht-schendel.de">
+          </div>
+          <div class="form-field full">
+            <label>📁 OneDrive-Projektordner (Link)</label>
+            <input type="url" id="np-onedrive" placeholder="https://1drv.ms/f/... (Hauptordner des Projekts)">
+            <span style="font-size:11px;color:var(--text-light);margin-top:3px;display:block;">Basis-Link für den Fotoordner – pro Termin wird ein neuer Unterordner verlinkt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">Verteiler / Beteiligte</h2>
+        <div id="np-beteiligte-liste"></div>
+        <button class="btn-secondary" onclick="addBeteiligter()">+ Beteiligten hinzufügen</button>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">Gewerke</h2>
+        <p class="form-hint">Vorschlag basierend auf klassischem Bauablauf. Anpassbar.</p>
+        <div id="np-gewerke-liste"></div>
+        <button class="btn-secondary" onclick="addGewerk()">+ Gewerk hinzufügen</button>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="showScreen('screen-projekte')">Abbrechen</button>
+        <button class="btn-primary" onclick="projektSpeichern()">Projekt anlegen</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 3: PROJEKTDETAIL / PROTOKOLLÜBERSICHT   -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-projekt-detail" class="screen">
+    <header class="app-header">
+      <button class="btn-back" onclick="showScreen('screen-projekte')">← Projekte</button>
+      <div class="header-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">Bauprotokoll</span>
+      </div>
+    </header>
+    <main class="screen-content">
+      <div class="page-title-row">
+        <div>
+          <div class="projekt-kuerzel-badge" id="detail-kuerzel"></div>
+          <h1 id="detail-projektname">Projektname</h1>
+          <p class="detail-sub" id="detail-objekt"></p>
+        </div>
+        <button class="btn-primary" onclick="neuerTermin()">
+          <span>+</span> Neuer Termin
+        </button>
+      </div>
+
+      <div id="protokoll-timeline" class="protokoll-timeline">
+        <!-- Termine werden per JS eingefügt -->
+        <div class="empty-state" id="empty-termine">
+          <div class="empty-icon">◫</div>
+          <p>Noch keine Termine erfasst.</p>
+          <p class="empty-sub">Starte mit dem ersten Baustellentermin.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 4: TERMIN / PROTOKOLLEINGABE            -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="screen-termin" class="screen">
+    <header class="app-header">
+      <button class="btn-back" onclick="terminZurueck()">← Protokoll</button>
+      <div class="header-brand">
+        <span class="brand-icon">⬡</span>
+        <span class="brand-name">Bauprotokoll</span>
+      </div>
+      <button class="btn-export" onclick="exportMenuToggle()">Exportieren ▾</button>
+    </header>
+
+    <div id="export-menu" class="export-menu hidden">
+      <button onclick="exportDocx()">⬇ Word (.docx)</button>
+      <button onclick="exportPdf()">⬇ PDF</button>
+    </div>
+
+    <main class="screen-content">
+
+      <!-- Termin-Kopf -->
+      <div class="termin-kopf">
+        <div class="termin-meta-grid">
+          <div class="termin-meta-field">
+            <label>Protokoll Nr.</label>
+            <span id="t-nummer" class="meta-value mono"></span>
+          </div>
+          <div class="termin-meta-field">
+            <label>Datum</label>
+            <input type="date" id="t-datum" class="meta-input">
+          </div>
+          <div class="termin-meta-field">
+            <label>Kalenderwoche</label>
+            <span id="t-kw" class="meta-value mono"></span>
+          </div>
+          <div class="termin-meta-field">
+            <label>Wetter</label>
+            <div class="wetter-buttons" id="wetter-buttons">
+              <button class="wetter-btn" data-wetter="☀️ sonnig" onclick="setWetter(this)">☀️</button>
+              <button class="wetter-btn" data-wetter="⛅ bewölkt" onclick="setWetter(this)">⛅</button>
+              <button class="wetter-btn" data-wetter="🌧️ Regen" onclick="setWetter(this)">🌧️</button>
+              <button class="wetter-btn" data-wetter="❄️ Schnee/Frost" onclick="setWetter(this)">❄️</button>
+              <button class="wetter-btn" data-wetter="🌫️ neblig" onclick="setWetter(this)">🌫️</button>
+            </div>
+          </div>
+          <div class="termin-meta-field">
+            <label>Temperatur</label>
+            <div class="temp-row">
+              <input type="number" id="t-temperatur" class="meta-input temp-input"
+                placeholder="°C" step="0.5"
+                onchange="updateTemperatur(this.value)">
+              <span class="temp-unit">°C</span>
+              <button class="btn-wetter-auto" id="btn-wetter-auto" onclick="wetterAutomatisch()" title="Wetter automatisch abrufen">
+                🌐 Auto
+              </button>
+            </div>
+            <span class="wetter-status" id="wetter-status"></span>
+          </div>
+        </div>
+
+        <!-- Verteiler / Teilnahme -->
+        <div class="verteiler-section">
+          <h3 class="section-label">Verteiler / Teilnahme</h3>
+          <div class="verteiler-header-row">
+            <span class="vt-name-col">Name / Firma</span>
+            <span class="vt-check-col">Teiln.</span>
+            <span class="vt-check-col">Verteiler</span>
+          </div>
+          <div id="verteiler-liste" class="verteiler-liste"></div>
+        </div>
+
+        <!-- Bautagebuch -->
+        <div class="bautagebuch-section">
+          <h3 class="section-label">Bautagebuch</h3>
+          <div id="bautagebuch-firmen" class="bautagebuch-firmen"></div>
+        </div>
+
+        <!-- OneDrive Link -->
+        <div class="onedrive-section">
+          <label class="section-label">📎 Fotolink (OneDrive)</label>
+          <input type="url" id="t-fotolink" placeholder="https://1drv.ms/f/... (Link zum Termin-Unterordner)" class="onedrive-input">
+        </div>
+      </div>
+
+      <!-- Protokollpunkte vergangener Termine -->
+      <div id="alte-termine-container"></div>
+
+      <!-- Neue Protokollpunkte dieses Termins -->
+      <div class="neue-punkte-section">
+        <div class="section-header-row">
+          <h2 class="section-title">Protokollpunkte Neu</h2>
+        </div>
+        <div id="neue-punkte-container"></div>
+        <div class="gewerk-auswahl-row">
+          <span class="gewerk-hint">Gewerk wählen:</span>
+          <div id="gewerk-buttons" class="gewerk-buttons"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- MODAL: Protokollpunkt bearbeiten               -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="modalClose()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span id="modal-title">Eintrag bearbeiten</span>
+      <button class="modal-close" onclick="modalClose()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Überschrift / Titel</label>
+        <input type="text" id="modal-titel" placeholder="z.B. Gerüstbau – Beantragung Genehmigungen">
+      </div>
+      <div class="form-field">
+        <label>Inhalt</label>
+        <textarea id="modal-inhalt" rows="5" placeholder="Beschreibung, Sachverhalt, Maßnahmen..."></textarea>
+        <button class="btn-diktieren" onclick="startDiktat('modal-inhalt')">🎤 Diktieren</button>
+      </div>
+      <div class="form-field">
+        <label>Zuständig</label>
+        <div class="zustaendig-wrap">
+          <div class="zustaendig-chips" id="zustaendig-chips"></div>
+          <input type="text" id="modal-zustaendig" placeholder="Manuell eingeben…" class="zustaendig-input">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="modalClose()">Abbrechen</button>
+      <button class="btn-primary" onclick="modalSpeichern()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Ergänzung zu altem Punkt -->
+<div id="modal-ergaenzung-overlay" class="modal-overlay hidden" onclick="ergaenzungClose()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <span id="modal-ergaenzung-title">Ergänzung eintragen</span>
+      <button class="modal-close" onclick="ergaenzungClose()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label>Ergänzung / Kommentar</label>
+        <textarea id="modal-ergaenzung-text" rows="5" placeholder="Sachstand, Maßnahmen, Ergebnis..."></textarea>
+        <button class="btn-diktieren" onclick="startDiktat('modal-ergaenzung-text')">🎤 Diktieren</button>
+      </div>
+      <div class="form-field checkbox-field">
+        <label class="checkbox-label">
+          <input type="checkbox" id="modal-erledigt-check">
+          <span>Als erledigt markieren</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="ergaenzungClose()">Abbrechen</button>
+      <button class="btn-primary" onclick="ergaenzungSpeichern()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script src="docx.umd.js"></script>
+<script src="logo.js"></script>
+<script src="app.js"></script>
+
+<!-- Service Worker registrieren -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker registriert:', reg.scope))
+        .catch(err => console.warn('Service Worker Fehler:', err));
+    });
+  }
+</script>
+</body>
+</html>
